@@ -32,6 +32,7 @@ const MENU = [
 export default function Dashboard() {
   const nav = useNavigate();
   const [me, setMe] = useState(null);
+  const [sessionError, setSessionError] = useState('');
   const [unread, setUnread] = useState(0);
   const [theme, toggleTheme] = useTheme();
   const [slim, setSlim] = useState(() => { try { return localStorage.getItem('admin-side-slim') === '1'; } catch { return false; } });
@@ -39,12 +40,27 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!getToken()) { nav('/admin/login', { replace: true }); return; }
-    api('/auth/me', { auth: true }).then(setMe).catch(() => {});
+    api('/auth/me', { auth: true }).then((session) => {
+      const user = session?.user || (typeof session?.name === 'string' ? session : null);
+      if (!user || typeof user.name !== 'string') {
+        throw new Error('The server returned incomplete admin account details. Please sign in again.');
+      }
+      setMe({ ...session, user });
+    }).catch((error) => setSessionError(error.message));
     api('/admin/stats', { auth: true }).then((s) => setUnread(s.unread)).catch(() => {});
     api('/admin/settings', { auth: true }).then((s) => applyAppearance(s.appearance)).catch(() => {});
   }, [nav]);
 
-  if (!me) return <div className="page-loader"><span /></div>;
+  if (!me) return (
+    <div className="page-loader">
+      {sessionError ? (
+        <div>
+          <p className="alert err" role="alert">{sessionError}</p>
+          <button type="button" className="btn btn-primary" onClick={() => { setToken(null); nav('/admin/login', { replace: true }); }}>Back to login</button>
+        </div>
+      ) : <span />}
+    </div>
+  );
   const logout = () => { setToken(null); nav('/admin/login'); };
 
   return (
