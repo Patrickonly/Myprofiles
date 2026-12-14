@@ -32,7 +32,10 @@ r.post('/login', async (req, res, next) => {
     if (!user || !(await bcrypt.compare(String(password || ''), user.password_hash)))
       return res.status(401).json({ error: 'Email or password is incorrect.' });
 
-    if (process.env.OTP_ON_LOGIN === 'true' && user.phone) {
+    if (process.env.OTP_ON_LOGIN === 'true') {
+      if (!String(user.phone || '').trim()) {
+        return res.status(409).json({ error: 'Add a phone number to the admin account before enabling SMS login codes.' });
+      }
       const code = await issueOtp(user, 'login');
       const tempToken = signToken(user, { stage: 'otp' }, '10m');
       return res.json({ otpRequired: true, tempToken, phone: maskPhone(user.phone), ...devCode(code) });

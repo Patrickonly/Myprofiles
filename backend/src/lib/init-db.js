@@ -158,14 +158,16 @@ export async function initDb({ log = console.log } = {}) {
     const adminName = process.env.ADMIN_NAME?.trim();
     const adminEmail = process.env.ADMIN_EMAIL?.trim();
     const adminPassword = process.env.ADMIN_PASSWORD;
-    if (!adminName || !adminEmail || !adminPassword) {
-      throw new Error('Set ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env before initializing an empty database.');
+    const adminPhone = process.env.ADMIN_PHONE?.trim();
+    const otpOnLogin = process.env.OTP_ON_LOGIN === 'true';
+    if (!adminName || !adminEmail || !adminPassword || (otpOnLogin && !adminPhone)) {
+      throw new Error('Set ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env before initializing an empty database; ADMIN_PHONE is also required when OTP_ON_LOGIN=true.');
     }
     const hash = await bcrypt.hash(adminPassword, 12);
     await query('INSERT INTO users (name,email,phone,password_hash) VALUES (?,?,?,?)', [
       adminName,
       adminEmail.toLowerCase(),
-      process.env.ADMIN_PHONE || null,
+      adminPhone || null,
       hash,
     ]);
     log('✔ Initial admin created');

@@ -40,7 +40,7 @@ You only create the empty database. The **tables and all starting content are cr
 ```bash
 # Backend
 cd backend
-cp .env.example .env        # then set MySQL details, JWT_SECRET, and first-admin credentials
+cp .env.example .env        # then set MySQL details, JWT_SECRET, and first-admin name/email/password/phone
 npm install
 npm start                   # http://localhost:5000
 
@@ -78,22 +78,22 @@ The home page now shows much more, like a full profile: numbers strip, selected 
 - Choose how many work items and services show on the home page.
 
 ## 5. SMS OTP codes
-- **Forgot password**: the admin enters their email, a 6-digit code is sent by SMS to the phone saved in Admin → Security, then they set a new password.
-- **Two-step login** (optional): set `OTP_ON_LOGIN=true` in `.env` to require an SMS code after the password.
+- **Forgot password**: sends a 6-digit code to the account phone saved in Admin → Security before a new password can be set.
+- **Two-step login**: `OTP_ON_LOGIN=true` requires an SMS code after the password. It is enabled in the example configuration; set a phone number on the admin account first.
 - Codes expire after 10 minutes, are stored hashed, and lock after 5 wrong tries.
 
 **Until your SMS API is added**, `SMS_PROVIDER=console` prints each code in the server log. While `NODE_ENV` is not `production`, the code is also shown on screen so you can test.
 
-**To connect your SMS provider**, fill these in `.env`:
+**To connect your SMS provider**, fill these in `backend/.env`, then set `SMS_PROVIDER=http` and restart the backend. Login and password-reset codes use the same provider:
 ```
-SMS_PROVIDER=http
-SMS_API_URL=https://your-provider.example/api/send
+SMS_API_URL=
+SMS_METHOD=POST
 SMS_AUTH_HEADER_NAME=Authorization
-SMS_AUTH_HEADER_VALUE=Bearer YOUR_KEY
+SMS_AUTH_HEADER_VALUE=
 SMS_SENDER=PATRICK
 SMS_BODY_TEMPLATE={"to":"{{to}}","text":"{{message}}","sender":"{{sender}}"}
 ```
-Change the field names in `SMS_BODY_TEMPLATE` to match your provider's documentation. The code is in `backend/src/lib/sms.js`.
+Set the endpoint, authentication header/value, and body fields required by your provider. The body template supports `{{to}}`, `{{message}}`, and `{{sender}}`; see `backend/src/lib/sms.js`.
 
 ## 6. Going live (VPS or cPanel with Node.js)
 1. Upload the project, run `npm install` in `backend` and `npm install && npm run build` in `frontend`.

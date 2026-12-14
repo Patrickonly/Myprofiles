@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, MessageCircle, Mail, Phone, Copy, MapPin, User, Layers, Briefcase, CalendarDays, MonitorSmartphone, Palette, Sparkles, PenLine, Award, TrendingUp, GraduationCap } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MessageCircle, Mail, Phone, Copy, MapPin, User, Layers, Briefcase, CalendarDays, MonitorSmartphone, Palette, Sparkles, PenLine, Award, TrendingUp, GraduationCap, Code2, Database, Server } from 'lucide-react';
 import Icon from '../components/Icon.jsx';
 import Mock from '../components/Mock.jsx';
 import { Img, CountUp } from '../components/Motion.jsx';
@@ -38,14 +38,30 @@ export function ServiceCards({ services }) {
 }
 
 export function SkillGroups({ groups }) {
+  const { t } = useLang();
   return (
-    <div className="skill-list">
-      {groups.map(([cat, list]) => (
-        <div key={cat} className="skill-row">
-          <h3>{cat}</h3>
-          <div className="chips">{list.map((s) => <span key={s}>{s}</span>)}</div>
-        </div>
-      ))}
+    <div className="tool-grid">
+      {groups.map(({ category, source, items }, index) => {
+        const key = String(source || '').toLowerCase();
+        const ToolIcon = key.includes('front') ? MonitorSmartphone
+          : key.includes('back') ? Code2
+            : key.includes('database') || key.includes('devops') ? Database
+              : key.includes('infrastructure') || key.includes('server') ? Server
+                : key.includes('design') || key.includes('management') ? Palette
+                  : Sparkles;
+        return (
+          <article key={category} className={`tool-card tone-${index % 4}`}>
+            <header className="tool-card-head">
+              <span className="tool-icon" aria-hidden="true"><ToolIcon size={21} strokeWidth={1.8} /></span>
+              <span className="tool-count">{t('skillsPage.count', { n: items.length })}</span>
+            </header>
+            <h3>{category}</h3>
+            <ul className="tool-tags">
+              {items.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          </article>
+        );
+      })}
     </div>
   );
 }
@@ -54,9 +70,14 @@ function useSkillGroups() {
   const { skills } = useData();
   const { tr } = useLang();
   return useMemo(() => {
-    const g = {};
-    skills.forEach((s) => { const c = tr(s, 'category'); (g[c] ||= []).push(tr(s, 'name')); });
-    return Object.entries(g);
+    const groups = new Map();
+    skills.forEach((s) => {
+      const category = tr(s, 'category');
+      const group = groups.get(category) || { category, source: s.category, items: [] };
+      group.items.push(tr(s, 'name'));
+      groups.set(category, group);
+    });
+    return [...groups.values()];
   }, [skills, tr]);
 }
 
@@ -546,14 +567,7 @@ export function SkillsPage() {
         <section className={`section ${education.length ? 'tinted' : 'first'}`}>
           <div className="wrap">
             <SecHead title={t('skillsPage.tools')} sub={t('skillsPage.toolsSub')} />
-            <div className="skill-cards">
-              {groups.map(([cat, list]) => (
-                <article key={cat} className="skill-card">
-                  <header><h3>{cat}</h3><small>{t('skillsPage.count', { n: list.length })}</small></header>
-                  <div className="chips">{list.map((s) => <span key={s}>{s}</span>)}</div>
-                </article>
-              ))}
-            </div>
+            <SkillGroups groups={groups} />
           </div>
         </section>
       )}

@@ -600,8 +600,9 @@ function Security({ me }) {
         </form>
       </div>
       <p className="card panel muted small">
-        Two-step login (SMS code after the password) is <b>{me.otpOnLogin ? 'ON' : 'OFF'}</b>. To change it, set <code>OTP_ON_LOGIN=true</code> in <code>backend/.env</code> and restart the server.
-        SMS sending is <b>{me.smsReady ? 'connected' : 'in test mode'}</b>.
+        Two-step login is <b>{me.otpOnLogin ? 'ON' : 'OFF'}</b>. It requires a phone number on this account.
+        SMS sending is <b>{me.smsReady ? 'configured' : 'in test mode'}</b>.
+        For real delivery, add your provider endpoint, authentication and payload to <code>backend/.env</code>, set <code>SMS_PROVIDER=http</code>, and restart the backend. The same provider sends login and password-reset codes.
       </p>
     </section>
   );
