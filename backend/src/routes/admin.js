@@ -124,16 +124,41 @@ r.delete('/messages/:id', async (req, res, next) => {
 export const UPLOAD_DIR = path.resolve('uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: UPLOAD_DIR,
-    filename: (_req, file, cb) => cb(null, Date.now() + '-' + crypto.randomBytes(4).toString('hex') + path.extname(file.originalname).toLowerCase()),
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 6 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => cb(null, /^image\/(png|jpe?g|webp|gif|svg\+xml)$/.test(file.mimetype)),
 });
-r.post('/upload', upload.single('file'), (req, res) => {
+r.post('/upload', upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Please choose an image (PNG, JPG, WEBP, GIF or SVG, up to 6 MB).' });
-  res.json({ url: '/uploads/' + req.file.filename });
+
+  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
+  if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+    return res.status(503).json({ error: 'Image storage is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET in backend/.env.' });
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = 'portfolio';
+  const signature = crypto.createHash('sha1')
+    .update(`folder=${folder}&timestamp=${timestamp}${CLOUDINARY_API_SECRET}`)
+    .digest('hex');
+  const form = new FormData();
+  form.append('file', new Blob([req.file.buffer], { type: req.file.mimetype }), req.file.originalname);
+  form.append('api_key', CLOUDINARY_API_KEY);
+  form.append('timestamp', String(timestamp));
+  form.append('folder', folder);
+  form.append('signature', signature);
+
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUDINARY_CLOUD_NAME)}/image/upload`, {
+    method: 'POST',
+    body: form,
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.secure_url) {
+    console.error('Cloudinary image upload failed:', result.error?.message || response.status);
+    return res.status(502).json({ error: 'Cloudinary could not store this image. Please try again.' });
+  }
+
+  res.json({ url: result.secure_url });
 });
 
 export default r;

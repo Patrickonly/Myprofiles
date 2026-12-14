@@ -181,7 +181,7 @@ textarea { resize: vertical; min-height: 120px; line-height: 1.55; }
 .mk-stats em { position: absolute; top: 10px; right: 10px; font-style: normal; font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--green-soft); color: var(--green); }
 .mk-stats em.down { background: rgba(255, 97, 89, 0.14); color: #d9443b; }
 .mk-chart { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; background: var(--mk-fill); border: 1px solid var(--mk-line); border-radius: 10px; min-height: 0; }
-.mk-chart .mk-bars { padding: 0; border: 0; background: repeating-linear-gradient(to top, var(--mk-line) 0 1px, transparent 1px 25%); min-height: 70px; }
+.mk-chart .mk-bars { padding: 0; border: 0; border-top: 1px solid var(--mk-line); background: transparent; min-height: 70px; }
 .mk-legend { display: flex; gap: 6px; } .mk-legend i { width: 18px; height: 6px; border-radius: 3px; background: var(--brand); } .mk-legend i + i { background: color-mix(in srgb, var(--brand) 50%, #0b1b2b); }
 .mk-bars { flex: 1; display: flex; align-items: end; gap: 10px; padding: 14px; background: var(--mk-fill); border: 1px solid var(--mk-line); border-radius: 10px; min-height: 110px; }
 .mk-bars i { flex: 1; border-radius: 4px 4px 2px 2px; background: var(--brand); }

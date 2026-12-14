@@ -252,6 +252,7 @@ function ImageField({ label, value, onChange }) {
             <label className="btn btn-ghost btn-sm"><Upload size={16} /> {busy ? 'Uploading…' : 'Upload'}<input type="file" accept="image/*" hidden onChange={pick} /></label>
             {value && <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange('')}><X size={16} /> Remove</button>}
           </div>
+          <small className="muted">New uploads are stored in Cloudinary.</small>
           {err && <small className="err-txt">{err}</small>}
         </div>
       </div>

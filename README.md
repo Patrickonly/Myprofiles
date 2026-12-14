@@ -40,7 +40,7 @@ You only create the empty database. The **tables and all starting content are cr
 ```bash
 # Backend
 cd backend
-cp .env.example .env        # then set MySQL details, JWT_SECRET, and first-admin name/email/password/phone
+cp .env.example .env        # then set MySQL, Cloudinary, JWT_SECRET, and first-admin details
 npm install
 npm start                   # http://localhost:5000
 
@@ -49,7 +49,9 @@ cd frontend
 npm install
 npm run build               # the server now serves the site at http://localhost:5000
 ```
-For development with live reload, run `npm run dev` from the project root. This starts both the backend API on port 5000 and the frontend on http://localhost:5173; API requests and uploaded images are proxied to the backend. Make sure MySQL is running and configured in `backend/.env` first. To start either service by itself, run `npm --prefix backend run dev` or `npm --prefix frontend run dev` from the project root.
+For development with live reload, run `npm run dev` from the project root. This starts both the backend API on port 5000 and the frontend on http://localhost:5173; API requests are proxied to the backend. Make sure MySQL and Cloudinary are configured in `backend/.env` first. To start either service by itself, run `npm --prefix backend run dev` or `npm --prefix frontend run dev` from the project root.
+
+Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `backend/.env` to store new admin image uploads in Cloudinary. Keep the API secret private and never commit `.env`.
 
 ## 4. Admin panel
 Open **/admin/login**, or press **Login** in the top bar of the website (on phones it is the arrow icon next to the moon). The footer also has an **Admin login** link. When you are signed in, the button says **Dashboard**.
@@ -101,12 +103,12 @@ Set the endpoint, authentication header/value, and body fields required by your 
 3. Start with `npm start` (or keep it running with `pm2 start src/index.js --name portfolio`).
 4. Point your domain to port 5000 (Nginx/Apache reverse proxy) and turn on HTTPS.
 
-Uploaded images are saved in `backend/uploads/`, so keep that folder when you update the site.
+New admin uploads are stored in Cloudinary. Existing images saved in `backend/uploads/` continue to be served locally, so keep that folder when you update the site.
 
 ### Bring the content you made on your computer to the host
 1. On your computer (with your local database running), run `npm run db:export` in the project folder. This saves everything in the database (profile, photos' links, work, articles, awards, appearance, messages and your admin login) to `backend/data/snapshot.json`.
 2. Upload the project **including `backend/data/snapshot.json` and `backend/uploads/`** (the photos themselves are in `uploads`).
-3. On the host, create the empty database, fill in `backend/.env`, then run `npm run migrate`. It creates the tables and loads your snapshot, so the site shows exactly your data. Then start the server.
+3. On the host, create the empty database, fill in `backend/.env` including the Cloudinary credentials, then run `npm run migrate`. It creates the tables and loads your snapshot, so the site shows exactly your data. Then start the server.
 
 Running `npm run migrate` again with the same snapshot changes nothing, so edits you make later on the host are safe. When you export a new snapshot and upload it, `migrate` replaces the host's content with it. To load the same snapshot again on purpose: `npm run migrate -- --force`.
 `snapshot.json` contains your messages and your (hashed) admin password: do not publish it in a public repository.
