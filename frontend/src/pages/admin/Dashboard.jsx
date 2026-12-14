@@ -39,7 +39,7 @@ export default function Dashboard() {
   const toggleSlim = () => setSlim((v) => { try { localStorage.setItem('admin-side-slim', v ? '0' : '1'); } catch { /* storage blocked */ } return !v; });
 
   useEffect(() => {
-    if (!getToken()) { nav('/admin/login', { replace: true }); return; }
+    if (!getToken()) { nav('/auth/login', { replace: true }); return; }
     api('/auth/me', { auth: true }).then((session) => {
       const user = session?.user || (typeof session?.name === 'string' ? session : null);
       if (!user || typeof user.name !== 'string') {
@@ -61,14 +61,14 @@ export default function Dashboard() {
           <p className="session-error-copy" role="alert">{sessionError}</p>
           <p className="session-error-hint">The admin API is <code>/api/auth/me</code>. Opening <code>/auth/me</code> as a page won’t verify your session.</p>
           <div className="session-error-actions">
-            <button type="button" className="btn btn-primary" onClick={() => { setToken(null); nav('/admin/login', { replace: true }); }}>Back to login</button>
+            <button type="button" className="btn btn-primary" onClick={() => { setToken(null); nav('/auth/login', { replace: true }); }}>Back to login</button>
             <button type="button" className="btn btn-ghost" onClick={() => location.reload()}>Try again</button>
           </div>
         </section>
       ) : <span />}
     </div>
   );
-  const logout = () => { setToken(null); nav('/admin/login'); };
+  const logout = () => { setToken(null); nav('/auth/login'); };
 
   return (
     <div className={'admin' + (slim ? ' slim' : '')}>

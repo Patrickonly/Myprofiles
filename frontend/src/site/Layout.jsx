@@ -156,7 +156,7 @@ function MenuSheet({ open, onClose, theme, toggleTheme, signedIn, showLogin }) {
           <LangButtons />
           <div className="cta-row" style={{ marginTop: 4 }}>
             <button className="btn btn-line btn-sm" onClick={toggleTheme}>{theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}{theme === 'dark' ? t('toLight') : t('toDark')}</button>
-            {showLogin && <Link className="btn btn-line btn-sm" to={signedIn ? '/admin' : '/admin/login'} onClick={onClose}>{signedIn ? <LayoutDashboard size={16} /> : <LogIn size={16} />}{signedIn ? t('dashboard') : t('login')}</Link>}
+            {showLogin && <Link className="btn btn-line btn-sm" to={signedIn ? '/admin' : '/auth/login'} onClick={onClose}>{signedIn ? <LayoutDashboard size={16} /> : <LogIn size={16} />}{signedIn ? t('dashboard') : t('login')}</Link>}
           </div>
         </div>
       </aside>
@@ -223,7 +223,7 @@ function Shell() {
                 <span className="theme-ic" key={theme}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</span>
               </button>
               {showDashboardLink && (
-                <Link to={signedIn ? '/admin' : '/admin/login'} className="icon-btn login-btn" title={signedIn ? t('dashboard') : t('login')} aria-label={signedIn ? t('dashboard') : t('login')}>
+                <Link to={signedIn ? '/admin' : '/auth/login'} className="icon-btn login-btn" title={signedIn ? t('dashboard') : t('login')} aria-label={signedIn ? t('dashboard') : t('login')}>
                   {signedIn && p.avatar_url ? <img className="dashboard-avatar" src={p.avatar_url} alt="" /> : <LayoutDashboard size={17} />}
                 </Link>
               )}

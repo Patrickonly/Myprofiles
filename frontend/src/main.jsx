@@ -22,8 +22,9 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <Suspense fallback={<div className="page-loader"><span /></div>}>
         <Routes>
-          <Route path="/admin/login" element={<Login />} />
-          <Route path="/auth/me" element={<Navigate to="/admin/login" replace />} />
+          <Route path="/auth/login" element={<Login />} />
+          <Route path="/admin/login" element={<Navigate to="/auth/login" replace />} />
+          <Route path="/auth/me" element={<Navigate to="/auth/login" replace />} />
           <Route path="/admin/*" element={<Dashboard />} />
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />

@@ -14,7 +14,7 @@ export async function api(path, { method = 'GET', body, auth = false, form } = {
     throw new Error('No internet connection or the server is offline.');
   }
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && auth) { setToken(null); if (!location.pathname.startsWith('/admin/login')) location.href = '/admin/login'; }
+  if (res.status === 401 && auth) { setToken(null); if (!location.pathname.startsWith('/auth/login')) location.href = '/auth/login'; }
   if (!res.ok) throw new Error(data.error || 'Request failed');
   return data;
 }
