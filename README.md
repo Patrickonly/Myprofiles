@@ -97,7 +97,10 @@ SMS_BODY_TEMPLATE={"to":"{{to}}","text":"{{message}}","sender":"{{sender}}"}
 ```
 Set the endpoint, authentication header/value, and body fields required by your provider. The body template supports `{{to}}`, `{{message}}`, and `{{sender}}`; see `backend/src/lib/sms.js`.
 
-## 6. Going live (VPS or cPanel with Node.js)
+## 6. Contact form email notifications
+Contact form messages are saved in the admin dashboard and sent as email notifications through Resend. Verify `futureinnovatech.rw` with Resend, then set `RESEND_API_KEY` privately in `backend/.env`; never commit the API key. The sender is `no-reply@futureinnovatech.rw`, and notifications go to the company email configured in Admin → Profile (falling back to the profile email). If sending fails, the message remains saved and the backend logs the notification error.
+
+## 7. Going live (VPS or cPanel with Node.js)
 1. Upload the project, run `npm install` in `backend` and `npm install && npm run build` in `frontend`.
 2. In `backend/.env` set `NODE_ENV=production`, your real `SITE_URL` (e.g. `https://patrick.futureinnovatech.rw`), MySQL details and a long random `JWT_SECRET`.
 3. Start with `npm start` (or keep it running with `pm2 start src/index.js --name portfolio`).
@@ -113,7 +116,7 @@ New admin uploads are stored in Cloudinary. Existing images saved in `backend/up
 Running `npm run migrate` again with the same snapshot changes nothing, so edits you make later on the host are safe. When you export a new snapshot and upload it, `migrate` replaces the host's content with it. To load the same snapshot again on purpose: `npm run migrate -- --force`.
 `snapshot.json` contains your messages and your (hashed) admin password: do not publish it in a public repository.
 
-## 7. Speed & Google (SEO)
+## 8. Speed & Google (SEO)
 - Content shows instantly from a built-in copy, then updates from MySQL. Repeat visits load from the phone's cache.
 - The admin code loads only on admin pages, so visitors download less.
 - Title, description, Open Graph (WhatsApp/Facebook preview image), and Google structured data (Person + Organization: Future Innovatech Ltd) are included.
@@ -121,7 +124,7 @@ Running `npm run migrate` again with the same snapshot changes nothing, so edits
 - After going live, add the site in **Google Search Console** and submit `https://YOUR-DOMAIN/sitemap.xml`.
 - On phones, visitors can "Add to Home screen" and it opens like an app.
 
-## 8. Languages (English, Kinyarwanda, Français, Kiswahili)
+## 9. Languages (English, Kinyarwanda, Français, Kiswahili)
 - Visitors pick a language from the globe button at the top. The site also opens in the visitor's phone/computer language when it is one of these four, and remembers the choice.
 - A link can open a language directly: `https://YOUR-DOMAIN/?lang=rw` (or `fr`, `sw`, `en`).
 - **Website words** (menus, buttons, form) are in `frontend/src/i18n/ui.js`.

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { query } from '../lib/db.js';
+import { sendMail } from '../lib/mail.js';
 
 const r = Router();
 
@@ -58,11 +59,40 @@ r.post('/contact', contactLimit, async (req, res, next) => {
     if (!name?.trim() || !message?.trim()) return res.status(400).json({ error: 'Please add your name and a message.' });
     if (!email?.trim() && !phone?.trim()) return res.status(400).json({ error: 'Please add your email or phone so I can reply.' });
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'That email address looks wrong.' });
+    const contact = {
+      name: name.trim().slice(0, 120),
+      email: email?.trim().slice(0, 190) || null,
+      phone: phone?.trim().slice(0, 40) || null,
+      subject: subject?.trim().slice(0, 200) || null,
+      message: message.trim().slice(0, 5000),
+    };
     await query('INSERT INTO messages (name,email,phone,subject,message) VALUES (?,?,?,?,?)', [
-      name.trim().slice(0, 120), email?.trim().slice(0, 190) || null, phone?.trim().slice(0, 40) || null,
-      subject?.trim().slice(0, 200) || null, message.trim().slice(0, 5000),
+      contact.name, contact.email, contact.phone, contact.subject, contact.message,
     ]);
-    res.json({ ok: true });
+
+    let notificationSent = false;
+    try {
+      const profile = await loadSettings();
+      const recipient = profile.company_email || profile.email;
+      const subjectLine = (contact.subject || 'New website message').replace(/[\r\n]+/g, ' ');
+      await sendMail({
+        to: recipient,
+        subject: `New portfolio contact: ${subjectLine}`,
+        replyTo: contact.email,
+        text: [
+          `Name: ${contact.name}`,
+          `Email: ${contact.email || 'Not provided'}`,
+          `Phone: ${contact.phone || 'Not provided'}`,
+          `Subject: ${contact.subject || 'Not provided'}`,
+          '',
+          contact.message,
+        ].join('\n'),
+      });
+      notificationSent = true;
+    } catch (error) {
+      console.error('Contact message was saved, but its email notification failed:', error.message);
+    }
+    res.json({ ok: true, notificationSent });
   } catch (e) { next(e); }
 });
 
