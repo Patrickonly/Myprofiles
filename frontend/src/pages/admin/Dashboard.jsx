@@ -9,6 +9,8 @@ import { api, getToken, setToken, uploadImage } from '../../lib/api.js';
 import Icon, { ICONS } from '../../components/Icon.jsx';
 import Flag from '../../components/Flag.jsx';
 import { useTheme } from '../../lib/theme.js';
+import { setFavicon } from '../../lib/favicon.js';
+import { usePortfolio } from '../../site/shared.jsx';
 import { normalize, applyAppearance, BRAND_PRESETS, APPEARANCE_DEFAULTS, HOME_SECTIONS, HEADING_FONTS, BODY_FONTS, SHARE_BUTTONS, safeShareUrl } from '../../../../shared/appearance.js';
 import './admin.css';
 
@@ -34,6 +36,7 @@ export default function Dashboard() {
   const [me, setMe] = useState(null);
   const [sessionError, setSessionError] = useState('');
   const [unread, setUnread] = useState(0);
+  const { profile } = usePortfolio();
   const [theme, toggleTheme] = useTheme();
   const [slim, setSlim] = useState(() => { try { return localStorage.getItem('admin-side-slim') === '1'; } catch { return false; } });
   const toggleSlim = () => setSlim((v) => { try { localStorage.setItem('admin-side-slim', v ? '0' : '1'); } catch { /* storage blocked */ } return !v; });
@@ -50,6 +53,7 @@ export default function Dashboard() {
     api('/admin/stats', { auth: true }).then((s) => setUnread(s.unread)).catch(() => {});
     api('/admin/settings', { auth: true }).then((s) => applyAppearance(s.appearance)).catch(() => {});
   }, [nav]);
+  useEffect(() => { setFavicon(profile.favicon_url, profile.avatar_url); }, [profile.favicon_url, profile.avatar_url]);
 
   if (!me) return (
     <div className="page-loader">

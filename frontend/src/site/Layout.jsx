@@ -13,6 +13,7 @@ import { applyAppearance, normalize } from '../../../shared/appearance.js';
 import FloatingContact from '../components/FloatingContact.jsx';
 import Flag from '../components/Flag.jsx';
 import { DataCtx, ToastBus, usePortfolio, CompanyMark, initials, waLink, prettyPhone, digits, host } from './shared.jsx';
+import { setFavicon } from '../lib/favicon.js';
 
 /* Every public page, in menu order */
 export const PAGES = [
@@ -29,33 +30,6 @@ export const PAGES = [
 const TABS = ['/', '/work', '/awards', '/writing'];
 
 export const ToastCtx = { show: () => {} };
-
-function setLinks(href) {
-  for (const rel of ['icon', 'apple-touch-icon']) {
-    let l = document.querySelector(`link[rel="${rel}"]`);
-    if (!l) { l = document.createElement('link'); l.rel = rel; document.head.appendChild(l); }
-    l.removeAttribute('type'); l.href = href;
-  }
-}
-/** Uses the uploaded favicon as is; a profile photo is cut into a neat circle first. */
-function setFavicon(favicon, photo) {
-  if (favicon) return setLinks(favicon);
-  if (!photo) return;
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => {
-    try {
-      const c = document.createElement('canvas'); c.width = c.height = 128;
-      const x = c.getContext('2d');
-      const side = Math.min(img.width, img.height);
-      x.beginPath(); x.arc(64, 64, 64, 0, Math.PI * 2); x.clip();
-      x.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 128, 128);
-      setLinks(c.toDataURL('image/png'));
-    } catch { setLinks(photo); }
-  };
-  img.onerror = () => {};
-  img.src = photo;
-}
 
 /** Closes a popup when you click outside it or press Escape */
 function useDismiss(open, setOpen, ref) {

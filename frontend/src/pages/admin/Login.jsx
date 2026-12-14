@@ -7,6 +7,7 @@ import { useTheme } from '../../lib/theme.js';
 import { api, setToken } from '../../lib/api.js';
 import { applyAppearance } from '../../../../shared/appearance.js';
 import { usePortfolio, initials } from '../../site/shared.jsx';
+import { setFavicon } from '../../lib/favicon.js';
 import './auth.css';
 
 /* Six boxes for the SMS code: type, paste or use the phone's suggested code */
@@ -80,6 +81,7 @@ export default function Login() {
   const [theme, toggleTheme] = useTheme();
 
   useEffect(() => { applyAppearance(p.appearance); }, [p.appearance]);
+  useEffect(() => { setFavicon(p.favicon_url, p.avatar_url); }, [p.favicon_url, p.avatar_url]);
   useEffect(() => { document.title = `Admin login: ${p.full_name}`; }, [p.full_name]);
   // Resend is possible again after 60 seconds
   useEffect(() => { if (!wait) return; const id = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(id); }, [wait]);
