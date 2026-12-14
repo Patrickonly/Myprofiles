@@ -53,10 +53,12 @@ export function SkillGroups({ groups }) {
           <article key={category} className={`tool-card tone-${index % 4}`}>
             <header className="tool-card-head">
               <span className="tool-icon" aria-hidden="true"><ToolIcon size={21} strokeWidth={1.8} /></span>
-              <span className="tool-count">{t('skillsPage.count', { n: items.length })}</span>
+              <div className="tool-card-title">
+                <h3>{category}</h3>
+                <span className="tool-count">{t('skillsPage.count', { n: items.length })}</span>
+              </div>
             </header>
-            <h3>{category}</h3>
-            <ul className="tool-tags">
+            <ul className="tool-tags" aria-label={`${category} skills`}>
               {items.map((item) => <li key={item}>{item}</li>)}
             </ul>
           </article>
