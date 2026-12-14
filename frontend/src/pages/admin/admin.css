@@ -45,6 +45,14 @@
 
 .page-title { font-size: 1.75rem; margin-bottom: 4px; }
 .page-sub { margin: 0 0 24px; }
+.session-error-card { width: min(500px, calc(100vw - 32px)); padding: clamp(24px, 5vw, 36px); display: grid; gap: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow); }
+.session-error-icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; background: var(--accent-soft); color: var(--accent); }
+.session-error-kicker { margin: 0; color: var(--muted); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.session-error-card h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.2rem); line-height: 1.15; }
+.session-error-copy { margin: 0; color: var(--text-2); line-height: 1.55; }
+.session-error-hint { margin: 2px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+.session-error-hint code { color: var(--text); }
+.session-error-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .adm-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
 .block-title { font-size: 1.1rem; margin: 30px 0 14px; }
 .panel .block-title, .stack .block-title { margin: 0 0 4px; }

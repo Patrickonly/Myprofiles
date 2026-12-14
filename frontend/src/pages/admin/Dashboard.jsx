@@ -54,10 +54,17 @@ export default function Dashboard() {
   if (!me) return (
     <div className="page-loader">
       {sessionError ? (
-        <div>
-          <p className="alert err" role="alert">{sessionError}</p>
-          <button type="button" className="btn btn-primary" onClick={() => { setToken(null); nav('/admin/login', { replace: true }); }}>Back to login</button>
-        </div>
+        <section className="session-error-card" aria-labelledby="session-error-title">
+          <span className="session-error-icon"><AlertTriangle size={23} /></span>
+          <p className="session-error-kicker">Admin access</p>
+          <h1 id="session-error-title">Let’s get you signed in</h1>
+          <p className="session-error-copy" role="alert">{sessionError}</p>
+          <p className="session-error-hint">The admin API is <code>/api/auth/me</code>. Opening <code>/auth/me</code> as a page won’t verify your session.</p>
+          <div className="session-error-actions">
+            <button type="button" className="btn btn-primary" onClick={() => { setToken(null); nav('/admin/login', { replace: true }); }}>Back to login</button>
+            <button type="button" className="btn btn-ghost" onClick={() => location.reload()}>Try again</button>
+          </div>
+        </section>
       ) : <span />}
     </div>
   );
